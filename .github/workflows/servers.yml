@@ -23,25 +23,34 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      # built again only when something in build/ changes
-      - uses: actions/cache@v4
+      # built again only when something in build/ changes. saved before the
+      # tests, so that a failed one does not cost another build
+      - uses: actions/cache/restore@v4
         id: dist
         with:
           path: dist
           key: dist-${{ matrix.arch }}-${{ hashFiles('build/**', 'magefiles/magefile.go') }}
       - if: steps.dist.outputs.cache-hit != 'true'
         run: go tool mage build
+      - if: steps.dist.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: dist
+          key: ${{ steps.dist.outputs.cache-primary-key }}
       - run: go tool mage unpack
       - run: go test -count=1 ./...
       - name: race detector
         run: go test -count=1 -short -race ./...
         env:
           CGO_ENABLED: 1
+      # nobody cannot look into the home directory of the runner
       - name: as root, with workers under nobody
         run: |
+          sudo install -D -t /usr/local/lib/maquiladora bin/*
           for server in nginx haproxy caddy httpd; do
             go test -c -o "$server/root.test" "./$server"
-            (cd "$server" && sudo MAQUILADORA_REQUIRE=1 ./root.test -test.short)
+            (cd "$server" && sudo MAQUILADORA_REQUIRE=1 \
+              "MAQUILADORA_${server^^}=/usr/local/lib/maquiladora/$server" ./root.test -test.short)
           done
       - uses: actions/upload-artifact@v4
         with:

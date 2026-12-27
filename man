@@ -109,7 +109,7 @@ root
        started as root, nginx, haproxy and httpd open their ports, read the
        certificate and run their workers as user. caddy runs as user from the
        start, with the right to open ports below 1024, so user has to be able
-       to read the certificate and the key.
+       to read the certificate and the key, and to run binary if it is set.
 
        started by another account, ports below 1024 need
        CAP_NET_BIND_SERVICE as an ambient capability, as systemd sets it with
