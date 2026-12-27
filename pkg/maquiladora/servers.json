@@ -14,14 +14,44 @@
 	},
 	"haproxy": {
 		"version": "3.4.11",
-		"files": {}
+		"build": "4d51fac1944acf4a",
+		"files": {
+			"amd64": {
+				"url": "https://github.com/crossloom/maquiladora/releases/download/haproxy-3.4.11/haproxy-3.4.11-linux-amd64.tar.gz",
+				"sha256": "558f9129f48ac10749013b0a4eaac5fc2114c69341b43893b76507c8e00fcfaf"
+			},
+			"arm64": {
+				"url": "https://github.com/crossloom/maquiladora/releases/download/haproxy-3.4.11/haproxy-3.4.11-linux-arm64.tar.gz",
+				"sha256": "ede72dc63d6f0c87c6c9c3108bd754e316291e011efedbc22d83bb9fc4d400c8"
+			}
+		}
 	},
 	"httpd": {
 		"version": "2.4.72",
-		"files": {}
+		"build": "41b15b2560d1fa8f",
+		"files": {
+			"amd64": {
+				"url": "https://github.com/crossloom/maquiladora/releases/download/httpd-2.4.72/httpd-2.4.72-linux-amd64.tar.gz",
+				"sha256": "fdfabc2b150ec6bb4217debfe9e636b991e17b3c9683f8a2bf74c30157b7a233"
+			},
+			"arm64": {
+				"url": "https://github.com/crossloom/maquiladora/releases/download/httpd-2.4.72/httpd-2.4.72-linux-arm64.tar.gz",
+				"sha256": "9d6709e82fd67c279c2c5cd260de0e56cb0ddced81f12af1685130508380c288"
+			}
+		}
 	},
 	"nginx": {
 		"version": "1.30.9",
-		"files": {}
+		"build": "4545270eef3f2729",
+		"files": {
+			"amd64": {
+				"url": "https://github.com/crossloom/maquiladora/releases/download/nginx-1.30.9/nginx-1.30.9-linux-amd64.tar.gz",
+				"sha256": "9b693a440808deb96f9f5f2acc3bc84f5934a35a2cca4d1d90e4e3bbd0e71e81"
+			},
+			"arm64": {
+				"url": "https://github.com/crossloom/maquiladora/releases/download/nginx-1.30.9/nginx-1.30.9-linux-arm64.tar.gz",
+				"sha256": "e1431099842c1fe1bca501f154a29bd608464267799d0de6a570f69283a9596d"
+			}
+		}
 	}
 }
