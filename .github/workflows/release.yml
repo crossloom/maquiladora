@@ -1,0 +1,45 @@
+# publishes servers whose build has changed, each as a release of its own, and
+# writes their hashes to pkg/maquiladora/servers.json. the library is released
+# by hand
+name: release servers
+
+on:
+  push:
+    branches: [master]
+    paths: ["build/**"]
+  workflow_dispatch:
+
+concurrency: release
+
+permissions:
+  contents: write
+
+jobs:
+  servers:
+    uses: ./.github/workflows/servers.yml
+
+  release:
+    needs: servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - run: go tool mage release
+      - name: what was published is what servers.json says
+        run: go tool mage servers
+      - run: |
+          git diff --quiet && exit
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "build: pin released servers" pkg/maquiladora/servers.json
+          git push

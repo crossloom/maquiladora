@@ -1,0 +1,36 @@
+# looks for new versions of the servers and their libraries, most of which are
+# security fixes, and opens a pull request
+name: update
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: |
+          go tool mage update | tee found
+          git diff --quiet && exit
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git switch -c update
+          git commit -m "build: update servers" -m "$(cat found)" build/versions pkg/maquiladora/servers.json
+          git push --force origin update
+          gh pr create --title "build: update servers" --body-file found || gh pr edit update --body-file found
+          # a push by this token starts no workflows
+          gh workflow run test.yml --ref update

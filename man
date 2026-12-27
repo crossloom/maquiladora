@@ -1,0 +1,157 @@
+maquiladora(3)             library functions manual             maquiladora(3)
+
+name
+       maquiladora - web servers and reverse proxies for crossloom transports
+
+synopsis
+       import "github.com/crossloom/maquiladora/pkg/maquiladora"
+       import "github.com/crossloom/maquiladora/nginx"
+
+       ln, err := maquiladora.Listen("/run/x.sock", "nobody")
+       conf, err := nginx.Config(maquiladora.Site{...})
+       srv, err := maquiladora.Start(ctx, conf)
+
+description
+       maquiladora runs a real web server in front of a transport. the server
+       has the tls port and shows a site; requests for the paths of the
+       transport go to its unix sockets.
+
+       the library gets the binary, writes the config, starts the server as a
+       child process and stops it. it does not touch servers that are already
+       running. to set one up by hand, print the config: every Conf has a
+       String method.
+
+       it is plain go without dependencies and builds with CGO_ENABLED=0.
+       configs can be made on any system, servers run on linux.
+
+site
+       listen: ip:port        or :port for all addresses, ipv4 and ipv6
+       names: [host]          optional, except for caddy without cert
+       cert, key: file        pem. optional for caddy
+       root: directory        the site. for haproxy one html file
+       routes                 see below
+       user: account          required when started as root, else not allowed
+
+       root or a route for / is required. files are absolute paths.
+
+       route
+         path: /a/            everything below /a/, but not /a
+         path: /a             only /a
+         socket: file         absolute path of the unix socket
+         proto: http1         one request at a time on a connection,
+                              websocket and other upgrades
+                h2c           http/2 without tls. request and response
+                              stream at the same time
+
+       the longest path wins. a path next to a route gets the same answer as
+       any page that does not exist.
+
+       the request arrives with its path and host. x-forwarded-for is the
+       address of the client; what the client sent in it is dropped. bodies
+       are not buffered and have no size limit, a connection may be silent
+       for an hour.
+
+       Listen(path, user) opens a socket that only this user and root can
+       connect to. it replaces one left behind by a dead process.
+
+configs
+       Config of each package turns a Site into a config of that server, or
+       returns an error if the server cannot do it. the config can then be
+       changed in any way the server allows:
+
+       nginx      Main, Events, HTTP, Server
+       httpd      Main, Host
+       haproxy    Main, Global, Defaults, Frontend
+                  blocks with Add, Block, Find and Remove. arguments are
+                  plain values, they are quoted as needed.
+
+                  conf.HTTP.Add("keepalive_timeout", "75s")
+                  l := conf.Server.Block("location", "/old/")
+                  l.Add("return", "301", "/new/")
+
+       caddy      Get, Set and Add with paths as in the api of caddy.
+
+                  conf.Set(caddy.Site+"/idle_timeout", "5m")
+
+       set by the library and refused in a config: daemon and pid of nginx,
+       PidFile of httpd, admin of caddy.
+
+running
+       Start(ctx, conf) uses the defaults of a Runner:
+
+       dir: directory         files of the server. default: a temporary
+                              directory, removed by Close
+       binary: file           use this server, download nothing
+       cache: directory       downloaded servers. default:
+                              /var/cache/maquiladora for root,
+                              ~/.cache/maquiladora for others
+       log: writer            output of the server
+       grace: duration        time to stop before it is killed, 10s
+
+       Start returns when the ports are open, or with what the server said.
+       ctx limits only the start, to 30 seconds if it has no deadline; a
+       download does not count.
+
+       Reload(ctx, conf) changes the config with the ports open, and reads
+       the certificate files again. open streams and upgraded connections go
+       on. the server checks the config first, and after an error the old one
+       stays in use. httpd finds some mistakes only when it applies a config,
+       and ends then.
+
+       Close ends the server and all connections. Done is closed when the
+       server is gone for any reason, and Err tells which. it is not started
+       again.
+
+       if the calling process dies, the system stops the server. the server
+       gets none of the environment but TZ.
+
+root
+       started as root, nginx, haproxy and httpd open their ports, read the
+       certificate and run their workers as user. caddy runs as user from the
+       start, with the right to open ports below 1024, so user has to be able
+       to read the certificate and the key.
+
+       started by another account, ports below 1024 need
+       CAP_NET_BIND_SERVICE as an ambient capability, as systemd sets it with
+       AmbientCapabilities.
+
+servers
+                 version    http1    h2c    site           binary
+       nginx     1.30.9     yes      yes    directory      built here
+       haproxy   3.4.11     yes      yes    one html file  built here
+       caddy     2.11.9     yes      yes    directory      caddyserver
+       httpd     2.4.72     yes      yes    directory      built here
+
+       pkg/maquiladora/servers.json has the current versions. a server is
+       downloaded on the first start and has to match the sha256 there.
+       linux amd64 and arm64.
+
+       those built here are static, with openssl 3.5. the modules are in
+       build/build.sh and build/httpd.modules. a binary of your own should
+       not be older than these versions.
+
+       httpd    sends the response headers of an h2c route together with the
+                first bytes of the body. its http/2 to the backend is called
+                experimental by the httpd project.
+       caddy    without cert it gets a certificate for names by acme. the
+                port has to be reachable from outside as 443. needs dir.
+                it also listens for http/3 on the udp port.
+       haproxy  answers / with the html file and anything else with 404.
+
+building
+       go tool mage servers   download the servers into bin/
+       go tool mage build     build them from source instead, on alpine or
+                              with docker or podman
+       go tool mage test      real traffic through the servers in bin/. as
+                              root the workers are tested under nobody
+
+       go tool mage update    look for new versions of the servers and
+                              libraries. ci does it every day and opens a
+                              pull request
+       go tool mage release   publish servers whose build has changed. ci
+                              does it when build/ changes on master
+
+see also
+       crossloom(1), croll(3)
+
+maquiladora(3)

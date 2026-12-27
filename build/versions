@@ -1,0 +1,12 @@
+# name version source sha256, and for a server the libraries built into it.
+# go tool mage update looks for new ones
+nginx 1.30.9 https://nginx.org/download/nginx-1.30.9.tar.gz ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039 openssl,zlib,pcre2
+haproxy 3.4.11 https://www.haproxy.org/download/3.4/src/haproxy-3.4.11.tar.gz 1aa2b702e4a8a9ee59840cfc93ee267df0184b8d8405807c54795ef91972efb7 openssl,pcre2
+httpd 2.4.72 https://archive.apache.org/dist/httpd/httpd-2.4.72.tar.gz 4eafe4aeb1066a1b070c50752524be8ab2a4fad82958148035bc0d05fcce1eb9 openssl,zlib,pcre2,expat,nghttp2,apr,apr-util
+openssl 3.5.10 https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+pcre2 10.50 https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.gz 6b82c13aec938cc8187e31d067277160ebd2262524c3ecd2dbf392511d623e4d
+zlib 1.4 https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+expat 2.11.0 https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.gz b3e3fcbb629e4d357a9cc0af5b146b85959bcf1cefe87e529d2c0a9234be737f
+nghttp2 1.72.0 https://github.com/nghttp2/nghttp2/releases/download/v1.72.0/nghttp2-1.72.0.tar.gz 443b05d6cae9ffe934257d350c6fb93a68d0a082503f09030a08f4b32d798dcd
+apr 1.7.6 https://archive.apache.org/dist/apr/apr-1.7.6.tar.gz 6a10e7f7430510600af25fabf466e1df61aaae910bf1dc5d10c44a4433ccc81d
+apr-util 1.6.6 https://archive.apache.org/dist/apr/apr-util-1.6.6.tar.gz acd5f38440eda830e40c4fe35c2a6b8119493cfdba9c9d73d985c317beb4e4f8

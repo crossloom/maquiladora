@@ -1,0 +1,49 @@
+name: servers
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, os: ubuntu-latest}
+          - {arch: arm64, os: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      MAQUILADORA_REQUIRE: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      # built again only when something in build/ changes
+      - uses: actions/cache@v4
+        id: dist
+        with:
+          path: dist
+          key: dist-${{ matrix.arch }}-${{ hashFiles('build/**', 'magefiles/magefile.go') }}
+      - if: steps.dist.outputs.cache-hit != 'true'
+        run: go tool mage build
+      - run: go tool mage unpack
+      - run: go test -count=1 ./...
+      - name: race detector
+        run: go test -count=1 -short -race ./...
+        env:
+          CGO_ENABLED: 1
+      - name: as root, with workers under nobody
+        run: |
+          for server in nginx haproxy caddy httpd; do
+            go test -c -o "$server/root.test" "./$server"
+            (cd "$server" && sudo MAQUILADORA_REQUIRE=1 ./root.test -test.short)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.arch }}
+          path: dist

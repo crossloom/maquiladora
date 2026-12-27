@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 88 216 224" role="img" aria-labelledby="title">
+  <title id="title">Maquiladora</title>
+  <defs>
+    <path id="link" d="M100 180v-70l14-14h172l14 14v70l-14 14h-81v-28h67v-42H128v56z"/>
+  </defs>
+  <g fill="#b6d2ff">
+    <use href="#link"/>
+    <use href="#link" transform="rotate(180 200 200)"/>
+    <path d="M150 131h28v28h-28zM222 241h28v28h-28z"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+name: feature request
+description: propose a feature, a server or an api change
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: area
+      options:
+        - site
+        - config of a server
+        - running servers
+        - new server
+        - build
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: proposal
+      placeholder: what should change
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: rationale
+      placeholder: concrete use case, such as the transport that needs it
+    validations:
+      required: true
